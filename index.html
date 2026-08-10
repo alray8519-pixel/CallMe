@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Callme - تطبيق المراسلة</title>
+    <title>Callme - تطبيق المراسلة والاتصال</title>
     <!-- Google Fonts & Font Awesome Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -108,49 +108,85 @@
         #login-screen {
             justify-content: center;
             align-items: center;
-            padding: 30px;
+            padding: 25px;
             text-align: center;
             background-color: #f8f9fa;
         }
 
         .login-logo {
-            width: 105px;
-            height: 105px;
+            width: 85px;
+            height: 85px;
             background-color: var(--wa-light-green);
             color: white;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 50px;
-            margin-bottom: 20px;
+            font-size: 40px;
+            margin-bottom: 15px;
             box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+
+        .auth-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .auth-form input {
+            padding: 11px 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .btn-auth {
+            background-color: var(--wa-teal);
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-auth:hover {
+            background-color: var(--wa-green);
         }
 
         .btn-google {
             background-color: #4285f4;
             color: white;
             border: none;
-            padding: 12px 26px;
-            border-radius: 25px;
-            font-size: 16px;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 14px;
             font-weight: 600;
             display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: center;
+            gap: 10px;
             cursor: pointer;
             transition: 0.2s;
-            margin-top: 25px;
-            box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+            box-shadow: 0 2px 6px rgba(66, 133, 244, 0.2);
         }
 
-        .btn-google:hover {
-            background-color: #357ae8;
+        .toggle-auth-mode {
+            color: var(--wa-teal);
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            text-decoration: underline;
         }
 
         .error-msg {
             color: #d9534f;
-            margin-top: 15px;
+            margin-top: 10px;
             font-size: 13px;
             display: none;
             word-break: break-word;
@@ -312,6 +348,52 @@
             100% { transform: scale(1.2); }
         }
 
+        /* Audio Call Overlay */
+        .call-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #111b21;
+            color: white;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 100;
+            padding: 40px 20px;
+        }
+
+        .call-user-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--wa-light-green);
+        }
+
+        .call-actions {
+            display: flex;
+            gap: 30px;
+        }
+
+        .btn-call-action {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+            border: none;
+        }
+
+        .btn-call-end { background-color: #ea4335; }
+        .btn-call-accept { background-color: #34a853; }
+
         /* Settings Screen & Profile */
         .settings-body {
             padding: 20px;
@@ -362,10 +444,6 @@
             transition: transform 0.2s;
         }
 
-        .btn-edit-pencil:hover {
-            transform: scale(1.1);
-        }
-
         .user-code-badge {
             background-color: var(--wa-teal);
             color: white;
@@ -389,10 +467,6 @@
             transition: background 0.2s;
         }
 
-        .settings-btn:hover {
-            background-color: #f9f9f9;
-        }
-
         /* Edit Profile Sub-Screen */
         .edit-profile-body {
             padding: 20px;
@@ -408,7 +482,6 @@
             border-radius: 50%;
             object-fit: cover;
             border: 4px solid var(--wa-teal);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
         }
 
         .edit-form-group {
@@ -416,27 +489,6 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
-        }
-
-        .input-box {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            text-align: right;
-        }
-
-        .input-box label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #444;
-        }
-
-        .input-box input {
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 14px;
-            outline: none;
         }
 
         .btn-upload-file {
@@ -453,11 +505,6 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: 0.2s;
-        }
-
-        .btn-upload-file:hover {
-            background-color: var(--wa-green);
         }
 
         .btn-save-profile {
@@ -471,11 +518,6 @@
             font-weight: 600;
             cursor: pointer;
             margin-top: 10px;
-            transition: 0.2s;
-        }
-
-        .btn-save-profile:hover {
-            background-color: #1eb956;
         }
     </style>
 </head>
@@ -491,17 +533,30 @@
             </div>
         </header>
 
-        <!-- 1. Login Screen -->
+        <!-- 1. Login & Registration Screen -->
         <section id="login-screen" class="screen active">
             <div class="login-logo">
                 <i class="fa-solid fa-phone"></i>
             </div>
             <h2>مرحباً بك في Callme</h2>
-            <p style="color: #666; margin-top: 8px;">تطبيق المراسلة البسيط والسريع</p>
+            <p style="color: #666; font-size: 13px; margin-top: 4px;">تطبيق المراسلة والاتصال المباشر</p>
+
+            <form class="auth-form" id="email-auth-form">
+                <input type="text" id="auth-name-input" placeholder="الاسم الشخصي" style="display: none;">
+                <input type="email" id="auth-email-input" placeholder="البريد الإلكتروني" required>
+                <input type="password" id="auth-pass-input" placeholder="كلمة السر" required>
+                <button type="submit" class="btn-auth" id="btn-auth-submit">تسجيل الدخول</button>
+            </form>
+
+            <div class="toggle-auth-mode" id="toggle-auth-btn">ليس لديك حساب؟ إنشاء حساب جديد</div>
+
+            <div style="margin: 15px 0; color: #aaa; font-size: 12px;">أو</div>
+
             <button class="btn-google" id="login-google-btn">
                 <i class="fa-brands fa-google"></i>
-                تسجيل الدخول باستخدام Google
+                متابعة باستخدام Google
             </button>
+
             <div class="error-msg" id="login-error"></div>
         </section>
 
@@ -526,23 +581,19 @@
                     <div id="active-chat-name" style="font-weight: 600; font-size: 15px;">اسم المستخدم</div>
                     <div id="active-chat-status" style="font-size: 11px; opacity: 0.8;">متصل الآن</div>
                 </div>
-                <i class="fa-solid fa-phone" id="call-btn" style="cursor: pointer;" title="اتصال صوتي"></i>
+                <i class="fa-solid fa-phone" id="start-call-btn" style="cursor: pointer; font-size: 18px;" title="اتصال صوتي مباشر"></i>
             </div>
             <div class="chat-body" id="chat-messages-container"></div>
             <div class="chat-footer">
-                <!-- زر إرفاق ملف/صورة مفعّل -->
                 <i class="fa-solid fa-paperclip" id="attach-file-btn" title="إرفاق ملف أو صورة"></i>
                 <input type="file" id="chat-file-input" accept="image/*" style="display: none;">
-
                 <input type="text" id="message-input" placeholder="اكتب رسالة...">
-                
-                <!-- زر التسجيل الصوتي مفعّل -->
-                <i class="fa-solid fa-microphone" id="voice-note-btn" title="تسجيل صوتي (اضغط للبدء/الإيقاف)"></i>
+                <i class="fa-solid fa-microphone" id="voice-note-btn" title="تسجيل صوتي"></i>
                 <i class="fa-solid fa-paper-plane" id="send-msg-btn" title="إرسال"></i>
             </div>
         </section>
 
-        <!-- 4. Main Settings Screen -->
+        <!-- 4. Settings Screen -->
         <section id="settings-screen" class="screen">
             <div class="chat-header">
                 <i class="fa-solid fa-arrow-right back-btn" onclick="showScreen('main-screen')"></i>
@@ -567,11 +618,6 @@
                     <i class="fa-solid fa-user-shield" style="color: var(--wa-teal);"></i>
                     مراسلة المطور
                 </button>
-
-                <button class="settings-btn" onclick="alert('أنت تستخدم أحدث إصدار من تطبيق Callme (v1.4.0)')">
-                    <i class="fa-solid fa-cloud-arrow-down" style="color: var(--wa-teal);"></i>
-                    تنزيل الإصدارات الجديدة
-                </button>
             </div>
         </section>
 
@@ -591,9 +637,9 @@
                     </button>
                     <input type="file" id="file-avatar-input" accept="image/*" style="display: none;">
 
-                    <div class="input-box">
-                        <label>الاسم الشخصي:</label>
-                        <input type="text" id="edit-name-input" placeholder="ادخل اسمك الجديد...">
+                    <div style="display: flex; flex-direction: column; gap: 6px; text-align: right;">
+                        <label style="font-size: 13px; font-weight: 600;">الاسم الشخصي:</label>
+                        <input type="text" id="edit-name-input" placeholder="ادخل اسمك الجديد..." style="padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
                     </div>
                 </div>
 
@@ -602,14 +648,35 @@
                 </button>
             </div>
         </section>
+
+        <!-- 6. Audio Call Overlay (واجهة المكالمة الصوتية المباشرة) -->
+        <div class="call-overlay" id="call-overlay">
+            <img src="https://via.placeholder.com/110" id="call-avatar" class="call-user-avatar">
+            <div style="text-align: center;">
+                <h2 id="call-user-name">اسم المستخدم</h2>
+                <p id="call-status-text" style="color: var(--wa-light-green); margin-top: 8px;">جاري الاتصال...</p>
+            </div>
+            <div class="call-actions">
+                <button class="btn-call-action btn-call-accept" id="accept-call-btn" style="display: none;">
+                    <i class="fa-solid fa-phone"></i>
+                </button>
+                <button class="btn-call-action btn-call-end" id="end-call-btn">
+                    <i class="fa-solid fa-phone-slash"></i>
+                </button>
+            </div>
+            <!-- العناصر الصوتية للربط الصوتي -->
+            <audio id="local-audio" autoplay muted></audio>
+            <audio id="remote-audio" autoplay></audio>
+        </div>
     </div>
 
     <!-- Firebase SDK (v10) Modules -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
+        // Firebase Config من الكود الخاص بك
         const firebaseConfig = {
             apiKey: "AIzaSyCQR40qS-WgCEknoIhP1FTu0FBcWy12BgM",
             authDomain: "callme-82d69.firebaseapp.com",
@@ -622,7 +689,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const provider = new GoogleAuthProvider();
+        const googleProvider = new GoogleAuthProvider();
 
         const DEV_EMAIL = "alray8519@gmail.com";
         const DEV_CODE = "000000";
@@ -631,11 +698,16 @@
         let currentUserData = null;
         let activeChatUser = null;
         let tempImageBase64 = null;
+        let isSignUpMode = false;
 
-        // Audio Recording Variables
-        let mediaRecorder = null;
-        let audioChunks = [];
-        let isRecording = false;
+        // WebRTC Global State
+        let peerConnection = null;
+        let localStream = null;
+        let currentCallDocId = null;
+
+        const rtcConfig = {
+            iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+        };
 
         window.showScreen = function(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -654,6 +726,46 @@
             return code;
         }
 
+        // Toggle Auth Mode (Login / Signup)
+        document.getElementById('toggle-auth-btn').addEventListener('click', () => {
+            isSignUpMode = !isSignUpMode;
+            const nameInput = document.getElementById('auth-name-input');
+            const submitBtn = document.getElementById('btn-auth-submit');
+            const toggleBtn = document.getElementById('toggle-auth-btn');
+
+            if (isSignUpMode) {
+                nameInput.style.display = 'block';
+                nameInput.required = true;
+                submitBtn.innerText = "إنشاء حساب جديد";
+                toggleBtn.innerText = "لديك حساب بالفعل؟ تسجيل الدخول";
+            } else {
+                nameInput.style.display = 'none';
+                nameInput.required = false;
+                submitBtn.innerText = "تسجيل الدخول";
+                toggleBtn.innerText = "ليس لديك حساب؟ إنشاء حساب جديد";
+            }
+        });
+
+        // Email & Password Auth Handler
+        document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email-input').value.trim();
+            const password = document.getElementById('auth-pass-input').value.trim();
+            const name = document.getElementById('auth-name-input').value.trim();
+
+            try {
+                if (isSignUpMode) {
+                    const res = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(res.user, { displayName: name });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                showError(err.message);
+            }
+        });
+
+        // Auth Listener
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
@@ -680,8 +792,8 @@
                     updateUIProfileData();
                     showScreen('main-screen');
                     loadRecentChats();
+                    listenForIncomingCalls();
                 } catch (e) {
-                    console.error("Firestore Error: ", e);
                     showError("حدث خطأ في قاعدة البيانات: " + e.message);
                 }
             } else {
@@ -707,22 +819,15 @@
         }
 
         document.getElementById('login-google-btn').addEventListener('click', () => {
-            document.getElementById('login-error').style.display = 'none';
-            signInWithPopup(auth, provider).catch(err => {
-                showError("خطأ في تسجيل الدخول: " + err.message);
-            });
+            signInWithPopup(auth, googleProvider).catch(err => showError(err.message));
         });
 
         document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
 
-        // Profile Avatar Selection
+        // Profile Avatar & Name Edit
         document.getElementById('file-avatar-input').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
-                if (file.size > 1024 * 1024) {
-                    alert("حجم الصورة كبير، يرجى اختيار صورة أقل من 1 ميجابايت.");
-                    return;
-                }
                 const reader = new FileReader();
                 reader.onload = function(evt) {
                     tempImageBase64 = evt.target.result;
@@ -734,16 +839,12 @@
 
         document.getElementById('save-profile-btn').addEventListener('click', async () => {
             const newName = document.getElementById('edit-name-input').value.trim();
-            if (!newName) {
-                alert("يرجى كتابة اسم صحيح.");
-                return;
-            }
+            if (!newName) return alert("يرجى كتابة اسم صحيح.");
 
             const finalImage = tempImageBase64 || currentUserData.photoURL;
 
             try {
-                const userDocRef = doc(db, "users", currentUser.uid);
-                await updateDoc(userDocRef, {
+                await updateDoc(doc(db, "users", currentUser.uid), {
                     name: newName,
                     photoURL: finalImage
                 });
@@ -751,38 +852,28 @@
                 currentUserData.name = newName;
                 currentUserData.photoURL = finalImage;
                 tempImageBase64 = null;
-                
                 updateUIProfileData();
-                alert("تم حفظ الاسم والصورة بنجاح!");
+                alert("تم تحديث الملف الشخصي بنجاح!");
                 showScreen('settings-screen');
             } catch (err) {
-                alert("حدث خطأ أثناء حفظ التغييرات: " + err.message);
+                alert("خطأ أثناء الحفظ: " + err.message);
             }
         });
 
+        // Search & Messages Logic
         document.getElementById('exec-search-btn').addEventListener('click', async () => {
             const inputCode = document.getElementById('search-code-input').value.trim();
-            if (inputCode.length !== 6) {
-                alert("يرجى إدخال كود مكون من 6 أرقام.");
-                return;
-            }
+            if (inputCode.length !== 6) return alert("يرجى إدخال كود مكون من 6 أرقام.");
 
-            try {
-                const q = query(collection(db, "users"), where("code", "==", inputCode));
-                const querySnap = await getDocs(q);
+            const q = query(collection(db, "users"), where("code", "==", inputCode));
+            const querySnap = await getDocs(q);
 
-                if (!querySnap.empty) {
-                    const foundUser = querySnap.docs[0].data();
-                    if (foundUser.uid === currentUser.uid) {
-                        alert("لا يمكنك مراسلة نفسك!");
-                        return;
-                    }
-                    openChatWith(foundUser);
-                } else {
-                    alert("لم يتم العثور على مستخدم بهذا الكود.");
-                }
-            } catch (err) {
-                alert("خطأ في البحث: " + err.message);
+            if (!querySnap.empty) {
+                const foundUser = querySnap.docs[0].data();
+                if (foundUser.uid === currentUser.uid) return alert("لا يمكنك مراسلة نفسك!");
+                openChatWith(foundUser);
+            } else {
+                alert("لم يتم العثور على مستخدم بهذا الكود.");
             }
         });
 
@@ -798,138 +889,214 @@
             return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
         }
 
-        // Send Text Message
         async function sendChatMessage(type, content) {
             if (!activeChatUser) return;
             const chatId = getChatId(currentUser.uid, activeChatUser.uid);
+            let lastMessageText = type === 'text' ? content : (type === 'image' ? "📷 صورة" : "🎙️ تسجيل صوتي");
 
-            let lastMessageText = "";
-            if (type === 'text') lastMessageText = content;
-            else if (type === 'image') lastMessageText = "📷 صورة مرفقة";
-            else if (type === 'audio') lastMessageText = "🎙️ رسالة صوتية";
+            await addDoc(collection(db, "chats", chatId, "messages"), {
+                senderId: currentUser.uid,
+                type: type,
+                content: content,
+                timestamp: serverTimestamp()
+            });
 
-            try {
-                await addDoc(collection(db, "chats", chatId, "messages"), {
-                    senderId: currentUser.uid,
-                    type: type,
-                    content: content,
-                    timestamp: serverTimestamp()
-                });
+            await setDoc(doc(db, "user_chats", `${currentUser.uid}_${activeChatUser.uid}`), {
+                userUid: currentUser.uid, peerUid: activeChatUser.uid, peerName: activeChatUser.name,
+                peerPhoto: activeChatUser.photoURL, peerCode: activeChatUser.code, lastMsg: lastMessageText, updatedAt: serverTimestamp()
+            });
 
-                await setDoc(doc(db, "user_chats", `${currentUser.uid}_${activeChatUser.uid}`), {
-                    userUid: currentUser.uid,
-                    peerUid: activeChatUser.uid,
-                    peerName: activeChatUser.name,
-                    peerPhoto: activeChatUser.photoURL,
-                    peerCode: activeChatUser.code,
-                    lastMsg: lastMessageText,
-                    updatedAt: serverTimestamp()
-                });
-
-                await setDoc(doc(db, "user_chats", `${activeChatUser.uid}_${currentUser.uid}`), {
-                    userUid: activeChatUser.uid,
-                    peerUid: currentUser.uid,
-                    peerName: currentUserData.name,
-                    peerPhoto: currentUserData.photoURL,
-                    peerCode: currentUserData.code,
-                    lastMsg: lastMessageText,
-                    updatedAt: serverTimestamp()
-                });
-            } catch (e) {
-                console.error("Send Error:", e);
-            }
+            await setDoc(doc(db, "user_chats", `${activeChatUser.uid}_${currentUser.uid}`), {
+                userUid: activeChatUser.uid, peerUid: currentUser.uid, peerName: currentUserData.name,
+                peerPhoto: currentUserData.photoURL, peerCode: currentUserData.code, lastMsg: lastMessageText, updatedAt: serverTimestamp()
+            });
         }
 
         document.getElementById('send-msg-btn').addEventListener('click', () => {
-            const msgInput = document.getElementById('message-input');
-            const text = msgInput.value.trim();
-            if (text !== "") {
-                sendChatMessage('text', text);
-                msgInput.value = "";
+            const input = document.getElementById('message-input');
+            if (input.value.trim()) {
+                sendChatMessage('text', input.value.trim());
+                input.value = "";
             }
         });
 
-        // 1. ميزة رفع الملفات والصور مفعّلة بالكامل
-        document.getElementById('attach-file-btn').addEventListener('click', () => {
-            document.getElementById('chat-file-input').click();
+        // 🎙️ WebRTC Real-Time Audio Calling System
+        document.getElementById('start-call-btn').addEventListener('click', async () => {
+            if (!activeChatUser) return;
+            setupCallOverlay(activeChatUser.name, activeChatUser.photoURL, "جاري الاتصال...");
+            document.getElementById('accept-call-btn').style.display = 'none';
+
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            document.getElementById('local-audio').srcObject = localStream;
+
+            peerConnection = new RTCPeerConnection(rtcConfig);
+            localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+            peerConnection.ontrack = event => {
+                document.getElementById('remote-audio').srcObject = event.streams[0];
+            };
+
+            const callDoc = doc(collection(db, "calls"));
+            currentCallDocId = callDoc.id;
+
+            const offerCandidates = collection(callDoc, "offerCandidates");
+            const answerCandidates = collection(callDoc, "answerCandidates");
+
+            peerConnection.onicecandidate = event => {
+                if (event.candidate) addDoc(offerCandidates, event.candidate.toJSON());
+            };
+
+            const offerDescription = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offerDescription);
+
+            await setDoc(callDoc, {
+                callerId: currentUser.uid,
+                receiverId: activeChatUser.uid,
+                callerName: currentUserData.name,
+                callerPhoto: currentUserData.photoURL,
+                offer: { type: offerDescription.type, sdp: offerDescription.sdp }
+            });
+
+            onSnapshot(callDoc, snapshot => {
+                const data = snapshot.data();
+                if (peerConnection && !peerConnection.currentRemoteDescription && data?.answer) {
+                    const answerDescription = new RTCSessionDescription(data.answer);
+                    peerConnection.setRemoteDescription(answerDescription);
+                    document.getElementById('call-status-text').innerText = "تم الاتصال 📞";
+                }
+            });
+
+            onSnapshot(answerCandidates, snapshot => {
+                snapshot.docChanges().forEach(change => {
+                    if (change.type === 'added') {
+                        peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+                    }
+                });
+            });
         });
 
-        document.getElementById('chat-file-input').addEventListener('change', function(e) {
+        function listenForIncomingCalls() {
+            const q = query(collection(db, "calls"), where("receiverId", "==", currentUser.uid));
+            onSnapshot(q, snapshot => {
+                snapshot.docChanges().forEach(async change => {
+                    if (change.type === 'added') {
+                        const callData = change.doc.data();
+                        currentCallDocId = change.doc.id;
+
+                        setupCallOverlay(callData.callerName, callData.callerPhoto, "مكالمة صوتية واردة...");
+                        document.getElementById('accept-call-btn').style.display = 'flex';
+
+                        document.getElementById('accept-call-btn').onclick = async () => {
+                            document.getElementById('accept-call-btn').style.display = 'none';
+                            document.getElementById('call-status-text').innerText = "تم اتصال المكالمة";
+
+                            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                            document.getElementById('local-audio').srcObject = localStream;
+
+                            peerConnection = new RTCPeerConnection(rtcConfig);
+                            localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                            peerConnection.ontrack = event => {
+                                document.getElementById('remote-audio').srcObject = event.streams[0];
+                            };
+
+                            const callDoc = doc(db, "calls", currentCallDocId);
+                            const answerCandidates = collection(callDoc, "answerCandidates");
+                            const offerCandidates = collection(callDoc, "offerCandidates");
+
+                            peerConnection.onicecandidate = event => {
+                                if (event.candidate) addDoc(answerCandidates, event.candidate.toJSON());
+                            };
+
+                            await peerConnection.setRemoteDescription(new RTCSessionDescription(callData.offer));
+                            const answerDescription = await peerConnection.createAnswer();
+                            await peerConnection.setLocalDescription(answerDescription);
+
+                            await updateDoc(callDoc, {
+                                answer: { type: answerDescription.type, sdp: answerDescription.sdp }
+                            });
+
+                            onSnapshot(offerCandidates, snapshot => {
+                                snapshot.docChanges().forEach(change => {
+                                    if (change.type === 'added') {
+                                        peerConnection.addIceCandidate(new RTCIceCandidate(change.doc.data()));
+                                    }
+                                });
+                            });
+                        };
+                    }
+                });
+            });
+        }
+
+        document.getElementById('end-call-btn').addEventListener('click', endCall);
+
+        function endCall() {
+            if (peerConnection) peerConnection.close();
+            if (localStream) localStream.getTracks().forEach(track => track.stop());
+            if (currentCallDocId) deleteDoc(doc(db, "calls", currentCallDocId));
+
+            document.getElementById('call-overlay').style.display = 'none';
+            peerConnection = null;
+            localStream = null;
+        }
+
+        function setupCallOverlay(name, photo, status) {
+            document.getElementById('call-user-name').innerText = name;
+            document.getElementById('call-avatar').src = photo;
+            document.getElementById('call-status-text').innerText = status;
+            document.getElementById('call-overlay').style.display = 'flex';
+        }
+
+        // Attach & Audio Recording Handlers
+        document.getElementById('attach-file-btn').addEventListener('click', () => document.getElementById('chat-file-input').click());
+        document.getElementById('chat-file-input').addEventListener('change', e => {
             const file = e.target.files[0];
             if (file) {
-                if (file.size > 2 * 1024 * 1024) {
-                    alert("حجم الملف كبير جداً، يرجى إرفاق صورة/ملف بحد أقصى 2 ميجابايت.");
-                    return;
-                }
                 const reader = new FileReader();
-                reader.onload = function(evt) {
-                    sendChatMessage('image', evt.target.result);
-                };
+                reader.onload = evt => sendChatMessage('image', evt.target.result);
                 reader.readAsDataURL(file);
             }
         });
 
-        // 2. ميزة التسجيل الصوتي (Voice Notes) مفعّلة بالكامل
-        const voiceBtn = document.getElementById('voice-note-btn');
-        voiceBtn.addEventListener('click', async () => {
+        let mediaRecorder, audioChunks = [], isRecording = false;
+        document.getElementById('voice-note-btn').addEventListener('click', async () => {
+            const voiceBtn = document.getElementById('voice-note-btn');
             if (!isRecording) {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    mediaRecorder = new MediaRecorder(stream);
-                    audioChunks = [];
-
-                    mediaRecorder.ondataavailable = event => {
-                        audioChunks.push(event.data);
-                    };
-
-                    mediaRecorder.onstop = () => {
-                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                        const reader = new FileReader();
-                        reader.onloadend = () => {
-                            sendChatMessage('audio', reader.result);
-                        };
-                        reader.readAsDataURL(audioBlob);
-                    };
-
-                    mediaRecorder.start();
-                    isRecording = true;
-                    voiceBtn.classList.add('recording-active');
-                    voiceBtn.title = "اضغط مرة أخرى لإيقاف التسجيل والإرسال";
-                } catch (err) {
-                    alert("يرجى السماح بصلاحية الوصول إلى الميكروفون لاستخدام هذه الميزة.");
-                }
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => sendChatMessage('audio', reader.result);
+                    reader.readAsDataURL(new Blob(audioChunks, { type: 'audio/webm' }));
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                voiceBtn.classList.add('recording-active');
             } else {
                 mediaRecorder.stop();
                 isRecording = false;
                 voiceBtn.classList.remove('recording-active');
-                voiceBtn.title = "تسجيل صوتي";
             }
         });
 
-        // Listen for Realtime Messages (مع دعم الصور والصوت)
-        let unsubscribeMessages = null;
         function listenToMessages() {
-            if (unsubscribeMessages) unsubscribeMessages();
             const chatId = getChatId(currentUser.uid, activeChatUser.uid);
             const q = query(collection(db, "chats", chatId, "messages"), orderBy("timestamp", "asc"));
-
             const container = document.getElementById('chat-messages-container');
-            container.innerHTML = "";
 
-            unsubscribeMessages = onSnapshot(q, (snapshot) => {
+            onSnapshot(q, snapshot => {
                 container.innerHTML = "";
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
                     const msgDiv = document.createElement('div');
                     msgDiv.className = `message ${data.senderId === currentUser.uid ? 'sent' : 'received'}`;
 
-                    if (data.type === 'image') {
-                        msgDiv.innerHTML = `<img src="${data.content}" class="chat-img-attachment">`;
-                    } else if (data.type === 'audio') {
-                        msgDiv.innerHTML = `<audio controls src="${data.content}" style="max-width: 220px;"></audio>`;
-                    } else {
-                        msgDiv.innerHTML = `<div>${data.content || data.text}</div>`;
-                    }
+                    if (data.type === 'image') msgDiv.innerHTML = `<img src="${data.content}" class="chat-img-attachment">`;
+                    else if (data.type === 'audio') msgDiv.innerHTML = `<audio controls src="${data.content}" style="max-width:210px;"></audio>`;
+                    else msgDiv.innerHTML = `<div>${data.content || data.text}</div>`;
 
                     container.appendChild(msgDiv);
                 });
@@ -939,7 +1106,7 @@
 
         function loadRecentChats() {
             const q = query(collection(db, "user_chats"), where("userUid", "==", currentUser.uid));
-            onSnapshot(q, (snapshot) => {
+            onSnapshot(q, snapshot => {
                 const listContainer = document.getElementById('recent-chats-list');
                 listContainer.innerHTML = "";
                 snapshot.forEach(docSnap => {
@@ -953,34 +1120,18 @@
                             <div class="chat-last-msg">${chat.lastMsg || ''}</div>
                         </div>
                     `;
-                    item.addEventListener('click', () => {
-                        openChatWith({
-                            uid: chat.peerUid,
-                            name: chat.peerName,
-                            photoURL: chat.peerPhoto,
-                            code: chat.peerCode
-                        });
-                    });
+                    item.onclick = () => openChatWith({ uid: chat.peerUid, name: chat.peerName, photoURL: chat.peerPhoto, code: chat.peerCode });
                     listContainer.appendChild(item);
                 });
             });
         }
 
         document.getElementById('contact-dev-btn').addEventListener('click', async () => {
-            try {
-                const q = query(collection(db, "users"), where("code", "==", DEV_CODE));
-                const querySnap = await getDocs(q);
-                if (!querySnap.empty) {
-                    openChatWith(querySnap.docs[0].data());
-                } else {
-                    alert("حساب المطور غير مسجل حتى الآن في قاعدة البيانات.");
-                }
-            } catch (err) {
-                alert("خطأ: " + err.message);
-            }
+            const q = query(collection(db, "users"), where("code", "==", DEV_CODE));
+            const querySnap = await getDocs(q);
+            if (!querySnap.empty) openChatWith(querySnap.docs[0].data());
+            else alert("حساب المطور غير مسجل بعد.");
         });
-
-        document.getElementById('call-btn').addEventListener('click', () => alert(`جاري الاتصال بـ ${activeChatUser ? activeChatUser.name : ''}...`));
     </script>
 </body>
 </html>
