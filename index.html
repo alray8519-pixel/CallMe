@@ -89,6 +89,7 @@
             flex: 1;
             height: calc(100% - 55px);
             background-color: var(--white);
+            overflow-y: auto;
         }
 
         .screen.active {
@@ -217,7 +218,7 @@
         .chat-header {
             background-color: var(--wa-teal);
             color: white;
-            padding: 8px 12px;
+            padding: 10px 12px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -287,29 +288,100 @@
             gap: 15px;
         }
 
-        .profile-card {
+        .profile-edit-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background: var(--light-gray);
+            border-radius: 12px;
+            gap: 12px;
+        }
+
+        .profile-avatar-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .profile-avatar-container img {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--wa-teal);
+        }
+
+        .profile-avatar-container .edit-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--wa-light-green);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
-            gap: 15px;
-            padding: 15px;
-            background: var(--light-gray);
+            justify-content: center;
+            font-size: 13px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .edit-input-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: right;
+        }
+
+        .edit-input-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .edit-input-group input {
+            padding: 10px;
+            border: 1px solid #ccc;
             border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .btn-save-profile {
+            width: 100%;
+            background-color: var(--wa-teal);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: 0.2s;
+        }
+
+        .btn-save-profile:hover {
+            background-color: var(--wa-green);
         }
 
         .user-code-badge {
             background-color: var(--wa-teal);
             color: white;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
             font-weight: bold;
+            display: inline-block;
         }
 
         .settings-btn {
             padding: 12px;
             background-color: var(--white);
             border: 1px solid #ddd;
-            border-radius: 6px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -364,7 +436,7 @@
         <section id="chat-screen" class="screen">
             <div class="chat-header">
                 <i class="fa-solid fa-arrow-right back-btn" onclick="showScreen('main-screen')"></i>
-                <img src="https://via.placeholder.com/40" id="active-chat-avatar" class="avatar" style="width: 36px; height: 36px;">
+                <img src="https://via.placeholder.com/40" id="active-chat-avatar" class="avatar" style="width: 36px; height: 36px; margin: 0;">
                 <div style="flex: 1;">
                     <div id="active-chat-name" style="font-weight: 600; font-size: 15px;">اسم المستخدم</div>
                     <div id="active-chat-status" style="font-size: 11px; opacity: 0.8;">متصل الآن</div>
@@ -380,20 +452,39 @@
             </div>
         </section>
 
-        <!-- 4. Settings Screen -->
+        <!-- 4. Settings Screen (مع إمكانية تعديل الاسم والصورة) -->
         <section id="settings-screen" class="screen">
             <div class="chat-header">
                 <i class="fa-solid fa-arrow-right back-btn" onclick="showScreen('main-screen')"></i>
-                <span style="font-weight: 600;">الإعدادات</span>
+                <span style="font-weight: 600;">الإعدادات والملف الشخصي</span>
             </div>
             <div class="settings-body">
-                <div class="profile-card">
-                    <img src="https://via.placeholder.com/60" id="profile-img" class="avatar" style="width: 60px; height: 60px;">
-                    <div>
-                        <h3 id="profile-name">اسم المستخدم</h3>
-                        <p style="font-size: 12px; color: #666;">كود المراسلة الخاص بك:</p>
+                <div class="profile-edit-card">
+                    <div class="profile-avatar-container" onclick="document.getElementById('file-avatar-input').click()">
+                        <img src="https://via.placeholder.com/85" id="profile-img">
+                        <div class="edit-overlay"><i class="fa-solid fa-camera"></i></div>
+                    </div>
+                    <!-- إدخال ملف الصورة مخفي -->
+                    <input type="file" id="file-avatar-input" accept="image/*" style="display: none;">
+
+                    <div style="text-align: center; margin-bottom: 5px;">
+                        <span style="font-size: 12px; color: #666;">كودك الخاص:</span>
                         <span class="user-code-badge" id="profile-code">000000</span>
                     </div>
+
+                    <div class="edit-input-group">
+                        <label>الاسم:</label>
+                        <input type="text" id="edit-name-input" placeholder="ادخل اسمك...">
+                    </div>
+
+                    <div class="edit-input-group">
+                        <label>رابط الصورة (اختياري):</label>
+                        <input type="text" id="edit-photo-url-input" placeholder="أو ضع رابط صورة مباشرة...">
+                    </div>
+
+                    <button class="btn-save-profile" id="save-profile-btn">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ التغييرات
+                    </button>
                 </div>
 
                 <button class="settings-btn" id="contact-dev-btn">
@@ -401,7 +492,7 @@
                     مراسلة المطور
                 </button>
 
-                <button class="settings-btn" onclick="alert('أنت تستخدم أحدث إصدار من تطبيق Callme (v1.0.0)')">
+                <button class="settings-btn" onclick="alert('أنت تستخدم أحدث إصدار من تطبيق Callme (v1.1.0)')">
                     <i class="fa-solid fa-cloud-arrow-down" style="color: var(--wa-teal);"></i>
                     تنزيل الإصدارات الجديدة
                 </button>
@@ -413,7 +504,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         // Updated Firebase Configuration
         const firebaseConfig = {
@@ -472,22 +563,19 @@
                             name: user.displayName || "مستخدم جديد",
                             email: user.email,
                             code: userCode,
-                            photoURL: user.photoURL || "https://via.placeholder.com/60"
+                            photoURL: user.photoURL || "https://via.placeholder.com/85"
                         };
                         await setDoc(userDocRef, currentUserData);
                     } else {
                         currentUserData = userDoc.data();
                     }
 
-                    document.getElementById('profile-name').innerText = currentUserData.name;
-                    document.getElementById('profile-code').innerText = currentUserData.code;
-                    document.getElementById('profile-img').src = currentUserData.photoURL;
-
+                    updateUIProfileData();
                     showScreen('main-screen');
                     loadRecentChats();
                 } catch (e) {
                     console.error("Firestore Error: ", e);
-                    showError("حدث خطأ في قاعدة البيانات: " + e.message + ". يرجى تفعيل Firestore Database وضبط القواعد على Test Mode.");
+                    showError("حدث خطأ في قاعدة البيانات: " + e.message);
                 }
             } else {
                 currentUser = null;
@@ -496,6 +584,13 @@
                 showScreen('login-screen');
             }
         });
+
+        function updateUIProfileData() {
+            document.getElementById('edit-name-input').value = currentUserData.name;
+            document.getElementById('edit-photo-url-input').value = currentUserData.photoURL;
+            document.getElementById('profile-code').innerText = currentUserData.code;
+            document.getElementById('profile-img').src = currentUserData.photoURL;
+        }
 
         function showError(msg) {
             const errBox = document.getElementById('login-error');
@@ -507,19 +602,57 @@
         document.getElementById('login-google-btn').addEventListener('click', () => {
             document.getElementById('login-error').style.display = 'none';
             signInWithPopup(auth, provider).catch(err => {
-                console.error("Auth Error:", err);
-                if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-allowed') {
-                    showError("تأكد من تفعيل Google Provider من داخل Firebase Console -> Authentication -> Sign-in method.");
-                } else if (window.location.protocol === 'file:') {
-                    showError("ملاحظة: عند تشغيل الملف محلياً (file://)، يفضل فتح الملف عبر Live Server لتسجيل الدخول بـ Google دون قيود الأمان.");
-                } else {
-                    showError("خطأ في تسجيل الدخول: " + err.message);
-                }
+                showError("خطأ في تسجيل الدخول: " + err.message);
             });
         });
 
         // Logout Action
         document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+        // Save Edited Profile (تحديث الاسم والصورة)
+        document.getElementById('save-profile-btn').addEventListener('click', async () => {
+            const newName = document.getElementById('edit-name-input').value.trim();
+            const newPhotoURL = document.getElementById('edit-photo-url-input').value.trim();
+
+            if (!newName) {
+                alert("يرجى إدخال اسم صحيح.");
+                return;
+            }
+
+            try {
+                const userDocRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userDocRef, {
+                    name: newName,
+                    photoURL: newPhotoURL || currentUserData.photoURL
+                });
+
+                currentUserData.name = newName;
+                currentUserData.photoURL = newPhotoURL || currentUserData.photoURL;
+                updateUIProfileData();
+
+                alert("تم حفظ بيانات ملفك الشخصي بنجاح!");
+            } catch (err) {
+                alert("حدث خطأ أثناء حفظ البيانات: " + err.message);
+            }
+        });
+
+        // Local Image Selection Handler (تحويل الصورة المحلية إلى Base64)
+        document.getElementById('file-avatar-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 1024 * 1024) { // الحد الأقصى 1 ميجابايت لضمان سرعة الأداء
+                    alert("حجم الصورة كبير جداً، يرجى اختيار صورة أقل من 1 ميجابايت.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    const base64Image = evt.target.result;
+                    document.getElementById('edit-photo-url-input').value = base64Image;
+                    document.getElementById('profile-img').src = base64Image;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
 
         // Search Action by Code
         document.getElementById('exec-search-btn').addEventListener('click', async () => {
@@ -665,15 +798,15 @@
                 if (!querySnap.empty) {
                     openChatWith(querySnap.docs[0].data());
                 } else {
-                    alert("حساب المطور غير مسجل حتى الآن في المشروع الجديد.");
+                    alert("حساب المطور غير مسجل حتى الآن في قاعدة البيانات.");
                 }
             } catch (err) {
                 alert("خطأ: " + err.message);
             }
         });
 
-        // Interactive Action Placeholders
-        document.getElementById('call-btn').addEventListener('click', () => alert(`جاري الاتصال بـ ${activeChatUser ? activeChatUser.name : ''} عبر الإنترنت...`));
+        // Interactive Placeholders
+        document.getElementById('call-btn').addEventListener('click', () => alert(`جاري الاتصال بـ ${activeChatUser ? activeChatUser.name : ''}...`));
         document.getElementById('voice-note-btn').addEventListener('click', () => alert("تم بدء التسجيل الصوتي..."));
     </script>
 </body>
