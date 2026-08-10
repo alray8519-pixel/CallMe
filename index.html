@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Callme - تطبيق المراسلة</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --wa-green: #075e54;
+            --wa-teal: #128c7e;
+            --wa-light-green: #25d366;
+            --wa-bg: #efeae2;
+            --wa-chat-bubble: #dcf8c6;
+            --white: #ffffff;
+            --dark-gray: #303030;
+            --light-gray: #f0f2f5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: #d1d7db;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background-color: var(--white);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 600px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 12px;
+            }
+        }
+
+        .app-header {
+            background-color: var(--wa-green);
+            color: var(--white);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .header-actions i {
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            height: calc(100% - 55px);
+            background-color: var(--white);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        #login-screen {
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            background-color: #f8f9fa;
+        }
+
+        .login-logo {
+            width: 100px;
+            height: 100px;
+            background-color: var(--wa-light-green);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .btn-google {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 25px;
+        }
+
+        .btn-google:hover {
+            background-color: #357ae8;
+        }
+
+        .error-msg {
+            color: #d9534f;
+            margin-top: 15px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .search-box {
+            padding: 10px;
+            background-color: var(--light-gray);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .search-input-wrapper {
+            background-color: var(--white);
+            border-radius: 20px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .search-input-wrapper input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .chat-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #ccc;
+            object-fit: cover;
+            margin-left: 12px;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            color: var(--dark-gray);
+            font-size: 16px;
+        }
+
+        .chat-last-msg {
+            font-size: 13px;
+            color: #777;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-header {
+            background-color: var(--wa-teal);
+            color: white;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header .back-btn {
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .chat-body {
+            flex: 1;
+            background-color: var(--wa-bg);
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background-color: var(--wa-chat-bubble);
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background-color: var(--white);
+        }
+
+        .chat-footer {
+            padding: 8px 10px;
+            background-color: var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        .chat-footer i {
+            font-size: 20px;
+            color: var(--wa-teal);
+            cursor: pointer;
+        }
+
+        .settings-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--light-gray);
+            border-radius: 8px;
+        }
+
+        .user-code-badge {
+            background-color: var(--wa-teal);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .settings-btn {
+            padding: 12px;
+            background-color: var(--white);
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .settings-btn:hover {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Main Fixed Header -->
+        <header class="app-header">
+            <h1>Callme</h1>
+            <div class="header-actions" id="header-actions" style="display: none;">
+                <i class="fa-solid fa-gear" onclick="showScreen('settings-screen')" title="الإعدادات"></i>
+                <i class="fa-solid fa-right-from-bracket" id="logout-btn" title="تسجيل الخروج"></i>
+            </div>
+        </header>
+
+        <!-- 1. Login Screen -->
+        <section id="login-screen" class="screen active">
+            <div class="login-logo">
+                <i class="fa-solid fa-phone"></i>
+            </div>
+            <h2>مرحباً بك في Callme</h2>
+            <p style="color: #666; margin-top: 8px;">تطبيق المراسلة البسيط والسريع</p>
+            <button class="btn-google" id="login-google-btn">
+                <i class="fa-brands fa-google"></i>
+                تسجيل الدخول باستخدام Google
+            </button>
+            <div class="error-msg" id="login-error"></div>
+        </section>
+
+        <!-- 2. Main Chats Screen -->
+        <section id="main-screen" class="screen">
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass" style="color: #888;"></i>
+                    <input type="text" id="search-code-input" placeholder="ادخل كود الشخص (6 أرقام)..." maxlength="6">
+                    <i class="fa-solid fa-arrow-left" id="exec-search-btn" style="cursor: pointer; color: var(--wa-teal);"></i>
+                </div>
+            </div>
+            <div class="chat-list" id="recent-chats-list"></div>
+        </section>
+
+        <!-- 3. Chat Room Screen -->
+        <section id="chat-screen" class="screen">
+            <div class="chat-header">
+                <i class="fa-solid fa-arrow-right back-btn" onclick="showScreen('main-screen')"></i>
+                <img src="https://via.placeholder.com/40" id="active-chat-avatar" class="avatar" style="width: 36px; height: 36px;">
+                <div style="flex: 1;">
+                    <div id="active-chat-name" style="font-weight: 600; font-size: 15px;">اسم المستخدم</div>
+                    <div id="active-chat-status" style="font-size: 11px; opacity: 0.8;">متصل الآن</div>
+                </div>
+                <i class="fa-solid fa-phone" id="call-btn" style="cursor: pointer;" title="اتصال صوتي"></i>
+            </div>
+            <div class="chat-body" id="chat-messages-container"></div>
+            <div class="chat-footer">
+                <i class="fa-solid fa-paperclip" title="إرفاق ملف"></i>
+                <input type="text" id="message-input" placeholder="اكتب رسالة...">
+                <i class="fa-solid fa-microphone" id="voice-note-btn" title="تسجيل صوتي"></i>
+                <i class="fa-solid fa-paper-plane" id="send-msg-btn" title="إرسال"></i>
+            </div>
+        </section>
+
+        <!-- 4. Settings Screen -->
+        <section id="settings-screen" class="screen">
+            <div class="chat-header">
+                <i class="fa-solid fa-arrow-right back-btn" onclick="showScreen('main-screen')"></i>
+                <span style="font-weight: 600;">الإعدادات</span>
+            </div>
+            <div class="settings-body">
+                <div class="profile-card">
+                    <img src="https://via.placeholder.com/60" id="profile-img" class="avatar" style="width: 60px; height: 60px;">
+                    <div>
+                        <h3 id="profile-name">اسم المستخدم</h3>
+                        <p style="font-size: 12px; color: #666;">كود المراسلة الخاص بك:</p>
+                        <span class="user-code-badge" id="profile-code">000000</span>
+                    </div>
+                </div>
+
+                <button class="settings-btn" id="contact-dev-btn">
+                    <i class="fa-solid fa-user-shield" style="color: var(--wa-teal);"></i>
+                    مراسلة المطور
+                </button>
+
+                <button class="settings-btn" onclick="alert('أنت تستخدم أحدث إصدار من تطبيق Callme (v1.0.0)')">
+                    <i class="fa-solid fa-cloud-arrow-down" style="color: var(--wa-teal);"></i>
+                    تنزيل الإصدارات الجديدة
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase SDK Modules -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAMigAApJEaK_oNCjchbfEWkMWKL8_T2xs",
+            authDomain: "callme-9c6ce.firebaseapp.com",
+            projectId: "callme-9c6ce",
+            storageBucket: "callme-9c6ce.firebasestorage.app",
+            messagingSenderId: "462329686058",
+            appId: "1:462329686058:web:dfb451d44ba9651457fb53"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        const DEV_EMAIL = "alray8519@gmail.com";
+        const DEV_CODE = "000000";
+
+        let currentUser = null;
+        let currentUserData = null;
+        let activeChatUser = null;
+
+        window.showScreen = function(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        };
+
+        async function generateUniqueCode() {
+            let unique = false;
+            let code = "";
+            while (!unique) {
+                code = Math.floor(100000 + Math.random() * 900000).toString();
+                const q = query(collection(db, "users"), where("code", "==", code));
+                const snap = await getDocs(q);
+                if (snap.empty) unique = true;
+            }
+            return code;
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('header-actions').style.display = 'flex';
+                
+                try {
+                    const userDocRef = doc(db, "users", user.uid);
+                    const userDoc = await getDoc(userDocRef);
+
+                    if (!userDoc.exists()) {
+                        let userCode = (user.email === DEV_EMAIL) ? DEV_CODE : await generateUniqueCode();
+                        currentUserData = {
+                            uid: user.uid,
+                            name: user.displayName || "مستخدم جديد",
+                            email: user.email,
+                            code: userCode,
+                            photoURL: user.photoURL || "https://via.placeholder.com/60"
+                        };
+                        await setDoc(userDocRef, currentUserData);
+                    } else {
+                        currentUserData = userDoc.data();
+                    }
+
+                    document.getElementById('profile-name').innerText = currentUserData.name;
+                    document.getElementById('profile-code').innerText = currentUserData.code;
+                    document.getElementById('profile-img').src = currentUserData.photoURL;
+
+                    showScreen('main-screen');
+                    loadRecentChats();
+                } catch (e) {
+                    console.error("Firestore Error: ", e);
+                    showError("حدث خطأ في قاعدة البيانات: " + e.message + ". تأكد من إعداد Firestore Rules.");
+                }
+            } else {
+                currentUser = null;
+                currentUserData = null;
+                document.getElementById('header-actions').style.display = 'none';
+                showScreen('login-screen');
+            }
+        });
+
+        function showError(msg) {
+            const errBox = document.getElementById('login-error');
+            errBox.innerText = msg;
+            errBox.style.display = 'block';
+        }
+
+        document.getElementById('login-google-btn').addEventListener('click', () => {
+            document.getElementById('login-error').style.display = 'none';
+            signInWithPopup(auth, provider).catch(err => {
+                console.error("Auth Error:", err);
+                if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-allowed') {
+                    showError("تأكد من تفعيل Google Provider من داخل Firebase Console -> Authentication -> Sign-in method.");
+                } else if (window.location.protocol === 'file:') {
+                    showError("ملاحظة: عند تشغيل الملف محلياً (file://)، يجب تشغيله عبر سيرفر محلي (Live Server) لتسجيل الدخول بـ Google.");
+                } else {
+                    showError("خطأ في تسجيل الدخول: " + err.message);
+                }
+            });
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+        document.getElementById('exec-search-btn').addEventListener('click', async () => {
+            const inputCode = document.getElementById('search-code-input').value.trim();
+            if (inputCode.length !== 6) {
+                alert("يرجى إدخال كود مكون من 6 أرقام.");
+                return;
+            }
+
+            const q = query(collection(db, "users"), where("code", "==", inputCode));
+            const querySnap = await getDocs(q);
+
+            if (!querySnap.empty) {
+                const foundUser = querySnap.docs[0].data();
+                if (foundUser.uid === currentUser.uid) {
+                    alert("لا يمكنك مراسلة نفسك!");
+                    return;
+                }
+                openChatWith(foundUser);
+            } else {
+                alert("لم يتم العثور على مستخدم بهذا الكود.");
+            }
+        });
+
+        function openChatWith(targetUser) {
+            activeChatUser = targetUser;
+            document.getElementById('active-chat-name').innerText = targetUser.name;
+            document.getElementById('active-chat-avatar').src = targetUser.photoURL;
+            showScreen('chat-screen');
+            listenToMessages();
+        }
+
+        function getChatId(uid1, uid2) {
+            return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
+        }
+
+        document.getElementById('send-msg-btn').addEventListener('click', async () => {
+            const msgInput = document.getElementById('message-input');
+            const text = msgInput.value.trim();
+
+            if (text !== "" && activeChatUser) {
+                const chatId = getChatId(currentUser.uid, activeChatUser.uid);
+                msgInput.value = "";
+
+                await addDoc(collection(db, "chats", chatId, "messages"), {
+                    senderId: currentUser.uid,
+                    text: text,
+                    timestamp: serverTimestamp()
+                });
+
+                await setDoc(doc(db, "user_chats", `${currentUser.uid}_${activeChatUser.uid}`), {
+                    peerUid: activeChatUser.uid,
+                    peerName: activeChatUser.name,
+                    peerPhoto: activeChatUser.photoURL,
+                    peerCode: activeChatUser.code,
+                    lastMsg: text,
+                    updatedAt: serverTimestamp()
+                });
+            }
+        });
+
+        let unsubscribeMessages = null;
+        function listenToMessages() {
+            if (unsubscribeMessages) unsubscribeMessages();
+            const chatId = getChatId(currentUser.uid, activeChatUser.uid);
+            const q = query(collection(db, "chats", chatId, "messages"), orderBy("timestamp", "asc"));
+
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = "";
+
+            unsubscribeMessages = onSnapshot(q, (snapshot) => {
+                container.innerHTML = "";
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `message ${data.senderId === currentUser.uid ? 'sent' : 'received'}`;
+                    msgDiv.innerHTML = `<div>${data.text}</div>`;
+                    container.appendChild(msgDiv);
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function loadRecentChats() {
+            const q = query(collection(db, "user_chats"));
+            onSnapshot(q, (snapshot) => {
+                const listContainer = document.getElementById('recent-chats-list');
+                listContainer.innerHTML = "";
+                snapshot.forEach(docSnap => {
+                    const chat = docSnap.data();
+                    if (docSnap.id.startsWith(currentUser.uid)) {
+                        const item = document.createElement('div');
+                        item.className = 'chat-item';
+                        item.innerHTML = `
+                            <img src="${chat.peerPhoto}" class="avatar">
+                            <div class="chat-info">
+                                <div class="chat-name">${chat.peerName}</div>
+                                <div class="chat-last-msg">${chat.lastMsg || ''}</div>
+                            </div>
+                        `;
+                        item.addEventListener('click', () => {
+                            openChatWith({
+                                uid: chat.peerUid,
+                                name: chat.peerName,
+                                photoURL: chat.peerPhoto,
+                                code: chat.peerCode
+                            });
+                        });
+                        listContainer.appendChild(item);
+                    }
+                });
+            });
+        }
+
+        document.getElementById('contact-dev-btn').addEventListener('click', async () => {
+            const q = query(collection(db, "users"), where("code", "==", DEV_CODE));
+            const querySnap = await getDocs(q);
+            if (!querySnap.empty) {
+                openChatWith(querySnap.docs[0].data());
+            } else {
+                alert("حساب المطور غير مسجل بعد.");
+            }
+        });
+
+        document.getElementById('call-btn').addEventListener('click', () => alert(`جاري الاتصال بـ ${activeChatUser.name} عبر الإنترنت...`));
+        document.getElementById('voice-note-btn').addEventListener('click', () => alert("تم بدء التسجيل الصوتي..."));
+    </script>
+</body>
+</html>
