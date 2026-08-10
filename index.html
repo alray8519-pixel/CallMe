@@ -54,6 +54,7 @@
             }
         }
 
+        /* Fixed App Header */
         .app-header {
             background-color: var(--wa-green);
             color: var(--white);
@@ -81,6 +82,7 @@
             cursor: pointer;
         }
 
+        /* Screen Styles */
         .screen {
             display: none;
             flex-direction: column;
@@ -93,6 +95,7 @@
             display: flex;
         }
 
+        /* Login Screen */
         #login-screen {
             justify-content: center;
             align-items: center;
@@ -139,8 +142,10 @@
             margin-top: 15px;
             font-size: 13px;
             display: none;
+            word-break: break-word;
         }
 
+        /* Main Screen & Search */
         .search-box {
             padding: 10px;
             background-color: var(--light-gray);
@@ -208,6 +213,7 @@
             text-overflow: ellipsis;
         }
 
+        /* Chat Room Screen */
         .chat-header {
             background-color: var(--wa-teal);
             color: white;
@@ -273,6 +279,7 @@
             cursor: pointer;
         }
 
+        /* Settings Screen */
         .settings-body {
             padding: 20px;
             display: flex;
@@ -318,7 +325,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Main Fixed Header -->
+        <!-- Main App Header -->
         <header class="app-header">
             <h1>Callme</h1>
             <div class="header-actions" id="header-actions" style="display: none;">
@@ -402,19 +409,20 @@
         </section>
     </div>
 
-    <!-- Firebase SDK Modules -->
+    <!-- Firebase SDK (v10) Modules -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
+        // Updated Firebase Configuration
         const firebaseConfig = {
-            apiKey: "AIzaSyAMigAApJEaK_oNCjchbfEWkMWKL8_T2xs",
-            authDomain: "callme-9c6ce.firebaseapp.com",
-            projectId: "callme-9c6ce",
-            storageBucket: "callme-9c6ce.firebasestorage.app",
-            messagingSenderId: "462329686058",
-            appId: "1:462329686058:web:dfb451d44ba9651457fb53"
+            apiKey: "AIzaSyCQR40qS-WgCEknoIhP1FTu0FBcWy12BgM",
+            authDomain: "callme-82d69.firebaseapp.com",
+            projectId: "callme-82d69",
+            storageBucket: "callme-82d69.firebasestorage.app",
+            messagingSenderId: "267972273201",
+            appId: "1:267972273201:web:ef2cb84fb4eaaf2f31e110"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -434,6 +442,7 @@
             document.getElementById(screenId).classList.add('active');
         };
 
+        // Unique 6-Digit Code Generator
         async function generateUniqueCode() {
             let unique = false;
             let code = "";
@@ -446,6 +455,7 @@
             return code;
         }
 
+        // Auth State Listener
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
@@ -456,7 +466,7 @@
                     const userDoc = await getDoc(userDocRef);
 
                     if (!userDoc.exists()) {
-                        let userCode = (user.email === DEV_EMAIL) ? DEV_CODE : await generateUniqueCode();
+                        let userCode = (user.email && user.email.toLowerCase() === DEV_EMAIL.toLowerCase()) ? DEV_CODE : await generateUniqueCode();
                         currentUserData = {
                             uid: user.uid,
                             name: user.displayName || "مستخدم جديد",
@@ -477,7 +487,7 @@
                     loadRecentChats();
                 } catch (e) {
                     console.error("Firestore Error: ", e);
-                    showError("حدث خطأ في قاعدة البيانات: " + e.message + ". تأكد من إعداد Firestore Rules.");
+                    showError("حدث خطأ في قاعدة البيانات: " + e.message + ". يرجى تفعيل Firestore Database وضبط القواعد على Test Mode.");
                 }
             } else {
                 currentUser = null;
@@ -493,6 +503,7 @@
             errBox.style.display = 'block';
         }
 
+        // Google Sign-In Action
         document.getElementById('login-google-btn').addEventListener('click', () => {
             document.getElementById('login-error').style.display = 'none';
             signInWithPopup(auth, provider).catch(err => {
@@ -500,15 +511,17 @@
                 if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-allowed') {
                     showError("تأكد من تفعيل Google Provider من داخل Firebase Console -> Authentication -> Sign-in method.");
                 } else if (window.location.protocol === 'file:') {
-                    showError("ملاحظة: عند تشغيل الملف محلياً (file://)، يجب تشغيله عبر سيرفر محلي (Live Server) لتسجيل الدخول بـ Google.");
+                    showError("ملاحظة: عند تشغيل الملف محلياً (file://)، يفضل فتح الملف عبر Live Server لتسجيل الدخول بـ Google دون قيود الأمان.");
                 } else {
                     showError("خطأ في تسجيل الدخول: " + err.message);
                 }
             });
         });
 
+        // Logout Action
         document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
 
+        // Search Action by Code
         document.getElementById('exec-search-btn').addEventListener('click', async () => {
             const inputCode = document.getElementById('search-code-input').value.trim();
             if (inputCode.length !== 6) {
@@ -516,21 +529,26 @@
                 return;
             }
 
-            const q = query(collection(db, "users"), where("code", "==", inputCode));
-            const querySnap = await getDocs(q);
+            try {
+                const q = query(collection(db, "users"), where("code", "==", inputCode));
+                const querySnap = await getDocs(q);
 
-            if (!querySnap.empty) {
-                const foundUser = querySnap.docs[0].data();
-                if (foundUser.uid === currentUser.uid) {
-                    alert("لا يمكنك مراسلة نفسك!");
-                    return;
+                if (!querySnap.empty) {
+                    const foundUser = querySnap.docs[0].data();
+                    if (foundUser.uid === currentUser.uid) {
+                        alert("لا يمكنك مراسلة نفسك!");
+                        return;
+                    }
+                    openChatWith(foundUser);
+                } else {
+                    alert("لم يتم العثور على مستخدم بهذا الكود.");
                 }
-                openChatWith(foundUser);
-            } else {
-                alert("لم يتم العثور على مستخدم بهذا الكود.");
+            } catch (err) {
+                alert("خطأ في البحث: " + err.message);
             }
         });
 
+        // Open Chat Room
         function openChatWith(targetUser) {
             activeChatUser = targetUser;
             document.getElementById('active-chat-name').innerText = targetUser.name;
@@ -543,6 +561,7 @@
             return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
         }
 
+        // Send Message Action
         document.getElementById('send-msg-btn').addEventListener('click', async () => {
             const msgInput = document.getElementById('message-input');
             const text = msgInput.value.trim();
@@ -551,23 +570,41 @@
                 const chatId = getChatId(currentUser.uid, activeChatUser.uid);
                 msgInput.value = "";
 
-                await addDoc(collection(db, "chats", chatId, "messages"), {
-                    senderId: currentUser.uid,
-                    text: text,
-                    timestamp: serverTimestamp()
-                });
+                try {
+                    await addDoc(collection(db, "chats", chatId, "messages"), {
+                        senderId: currentUser.uid,
+                        text: text,
+                        timestamp: serverTimestamp()
+                    });
 
-                await setDoc(doc(db, "user_chats", `${currentUser.uid}_${activeChatUser.uid}`), {
-                    peerUid: activeChatUser.uid,
-                    peerName: activeChatUser.name,
-                    peerPhoto: activeChatUser.photoURL,
-                    peerCode: activeChatUser.code,
-                    lastMsg: text,
-                    updatedAt: serverTimestamp()
-                });
+                    // Save Recent Chat Entry for Current User
+                    await setDoc(doc(db, "user_chats", `${currentUser.uid}_${activeChatUser.uid}`), {
+                        userUid: currentUser.uid,
+                        peerUid: activeChatUser.uid,
+                        peerName: activeChatUser.name,
+                        peerPhoto: activeChatUser.photoURL,
+                        peerCode: activeChatUser.code,
+                        lastMsg: text,
+                        updatedAt: serverTimestamp()
+                    });
+
+                    // Save Recent Chat Entry for Peer User
+                    await setDoc(doc(db, "user_chats", `${activeChatUser.uid}_${currentUser.uid}`), {
+                        userUid: activeChatUser.uid,
+                        peerUid: currentUser.uid,
+                        peerName: currentUserData.name,
+                        peerPhoto: currentUserData.photoURL,
+                        peerCode: currentUserData.code,
+                        lastMsg: text,
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (e) {
+                    console.error("Send Error:", e);
+                }
             }
         });
 
+        // Listen for Realtime Messages
         let unsubscribeMessages = null;
         function listenToMessages() {
             if (unsubscribeMessages) unsubscribeMessages();
@@ -590,48 +627,53 @@
             });
         }
 
+        // Load Recent Chats List
         function loadRecentChats() {
-            const q = query(collection(db, "user_chats"));
+            const q = query(collection(db, "user_chats"), where("userUid", "==", currentUser.uid));
             onSnapshot(q, (snapshot) => {
                 const listContainer = document.getElementById('recent-chats-list');
                 listContainer.innerHTML = "";
                 snapshot.forEach(docSnap => {
                     const chat = docSnap.data();
-                    if (docSnap.id.startsWith(currentUser.uid)) {
-                        const item = document.createElement('div');
-                        item.className = 'chat-item';
-                        item.innerHTML = `
-                            <img src="${chat.peerPhoto}" class="avatar">
-                            <div class="chat-info">
-                                <div class="chat-name">${chat.peerName}</div>
-                                <div class="chat-last-msg">${chat.lastMsg || ''}</div>
-                            </div>
-                        `;
-                        item.addEventListener('click', () => {
-                            openChatWith({
-                                uid: chat.peerUid,
-                                name: chat.peerName,
-                                photoURL: chat.peerPhoto,
-                                code: chat.peerCode
-                            });
+                    const item = document.createElement('div');
+                    item.className = 'chat-item';
+                    item.innerHTML = `
+                        <img src="${chat.peerPhoto}" class="avatar">
+                        <div class="chat-info">
+                            <div class="chat-name">${chat.peerName}</div>
+                            <div class="chat-last-msg">${chat.lastMsg || ''}</div>
+                        </div>
+                    `;
+                    item.addEventListener('click', () => {
+                        openChatWith({
+                            uid: chat.peerUid,
+                            name: chat.peerName,
+                            photoURL: chat.peerPhoto,
+                            code: chat.peerCode
                         });
-                        listContainer.appendChild(item);
-                    }
+                    });
+                    listContainer.appendChild(item);
                 });
             });
         }
 
+        // Contact Dev Action
         document.getElementById('contact-dev-btn').addEventListener('click', async () => {
-            const q = query(collection(db, "users"), where("code", "==", DEV_CODE));
-            const querySnap = await getDocs(q);
-            if (!querySnap.empty) {
-                openChatWith(querySnap.docs[0].data());
-            } else {
-                alert("حساب المطور غير مسجل بعد.");
+            try {
+                const q = query(collection(db, "users"), where("code", "==", DEV_CODE));
+                const querySnap = await getDocs(q);
+                if (!querySnap.empty) {
+                    openChatWith(querySnap.docs[0].data());
+                } else {
+                    alert("حساب المطور غير مسجل حتى الآن في المشروع الجديد.");
+                }
+            } catch (err) {
+                alert("خطأ: " + err.message);
             }
         });
 
-        document.getElementById('call-btn').addEventListener('click', () => alert(`جاري الاتصال بـ ${activeChatUser.name} عبر الإنترنت...`));
+        // Interactive Action Placeholders
+        document.getElementById('call-btn').addEventListener('click', () => alert(`جاري الاتصال بـ ${activeChatUser ? activeChatUser.name : ''} عبر الإنترنت...`));
         document.getElementById('voice-note-btn').addEventListener('click', () => alert("تم بدء التسجيل الصوتي..."));
     </script>
 </body>
