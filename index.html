@@ -35,7 +35,6 @@
             align-items: center;
         }
 
-        /* Responsive Container for Mobile & Desktop */
         .app-container {
             width: 100%;
             max-width: 480px;
@@ -271,6 +270,14 @@
             background-color: var(--white);
         }
 
+        .chat-img-attachment {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 5px;
+            display: block;
+        }
+
         .chat-footer {
             padding: 10px 12px;
             background-color: var(--light-gray);
@@ -279,7 +286,7 @@
             gap: 10px;
         }
 
-        .chat-footer input {
+        .chat-footer input[type="text"] {
             flex: 1;
             padding: 10px 16px;
             border-radius: 20px;
@@ -292,6 +299,17 @@
             font-size: 20px;
             color: var(--wa-teal);
             cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+
+        .recording-active {
+            color: #d9534f !important;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
         }
 
         /* Settings Screen & Profile */
@@ -326,7 +344,6 @@
             border: 3px solid var(--wa-teal);
         }
 
-        /* Pencil Edit Button */
         .btn-edit-pencil {
             position: absolute;
             bottom: 2px;
@@ -376,7 +393,7 @@
             background-color: #f9f9f9;
         }
 
-        /* Edit Profile / Sub-Screen */
+        /* Edit Profile Sub-Screen */
         .edit-profile-body {
             padding: 20px;
             display: flex;
@@ -513,9 +530,14 @@
             </div>
             <div class="chat-body" id="chat-messages-container"></div>
             <div class="chat-footer">
-                <i class="fa-solid fa-paperclip" title="إرفاق ملف"></i>
+                <!-- زر إرفاق ملف/صورة مفعّل -->
+                <i class="fa-solid fa-paperclip" id="attach-file-btn" title="إرفاق ملف أو صورة"></i>
+                <input type="file" id="chat-file-input" accept="image/*" style="display: none;">
+
                 <input type="text" id="message-input" placeholder="اكتب رسالة...">
-                <i class="fa-solid fa-microphone" id="voice-note-btn" title="تسجيل صوتي"></i>
+                
+                <!-- زر التسجيل الصوتي مفعّل -->
+                <i class="fa-solid fa-microphone" id="voice-note-btn" title="تسجيل صوتي (اضغط للبدء/الإيقاف)"></i>
                 <i class="fa-solid fa-paper-plane" id="send-msg-btn" title="إرسال"></i>
             </div>
         </section>
@@ -530,7 +552,6 @@
                 <div class="profile-card">
                     <div class="profile-avatar-wrapper">
                         <img src="https://via.placeholder.com/95" id="profile-img">
-                        <!-- Pencil Icon to Open Edit Profile Screen -->
                         <div class="btn-edit-pencil" onclick="showScreen('edit-profile-screen')" title="تعديل الملف الشخصي">
                             <i class="fa-solid fa-pen"></i>
                         </div>
@@ -547,14 +568,14 @@
                     مراسلة المطور
                 </button>
 
-                <button class="settings-btn" onclick="alert('أنت تستخدم أحدث إصدار من تطبيق Callme (v1.3.0)')">
+                <button class="settings-btn" onclick="alert('أنت تستخدم أحدث إصدار من تطبيق Callme (v1.4.0)')">
                     <i class="fa-solid fa-cloud-arrow-down" style="color: var(--wa-teal);"></i>
                     تنزيل الإصدارات الجديدة
                 </button>
             </div>
         </section>
 
-        <!-- 5. Edit Profile Sub-Screen (تعديل الاسم والصورة من الجهاز) -->
+        <!-- 5. Edit Profile Sub-Screen -->
         <section id="edit-profile-screen" class="screen">
             <div class="chat-header">
                 <i class="fa-solid fa-arrow-right back-btn" onclick="showScreen('settings-screen')"></i>
@@ -568,7 +589,6 @@
                         <i class="fa-solid fa-camera"></i>
                         تغيير الصورة من الجهاز
                     </button>
-                    <!-- مخفي لاختيار الملفات من الجهاز -->
                     <input type="file" id="file-avatar-input" accept="image/*" style="display: none;">
 
                     <div class="input-box">
@@ -590,7 +610,6 @@
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // Updated Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyCQR40qS-WgCEknoIhP1FTu0FBcWy12BgM",
             authDomain: "callme-82d69.firebaseapp.com",
@@ -613,12 +632,16 @@
         let activeChatUser = null;
         let tempImageBase64 = null;
 
+        // Audio Recording Variables
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+
         window.showScreen = function(screenId) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(screenId).classList.add('active');
         };
 
-        // Unique 6-Digit Code Generator
         async function generateUniqueCode() {
             let unique = false;
             let code = "";
@@ -631,7 +654,6 @@
             return code;
         }
 
-        // Auth State Listener
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
@@ -684,7 +706,6 @@
             errBox.style.display = 'block';
         }
 
-        // Google Sign-In Action
         document.getElementById('login-google-btn').addEventListener('click', () => {
             document.getElementById('login-error').style.display = 'none';
             signInWithPopup(auth, provider).catch(err => {
@@ -692,15 +713,14 @@
             });
         });
 
-        // Logout Action
         document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
 
-        // Select Image from Device
+        // Profile Avatar Selection
         document.getElementById('file-avatar-input').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
                 if (file.size > 1024 * 1024) {
-                    alert("حجم الصورة كبير، يرجى اختيار صورة أقل من 1 ميجابايت لضمان السرعة.");
+                    alert("حجم الصورة كبير، يرجى اختيار صورة أقل من 1 ميجابايت.");
                     return;
                 }
                 const reader = new FileReader();
@@ -712,10 +732,8 @@
             }
         });
 
-        // Save Edited Profile (تحديث الاسم والصورة معاً)
         document.getElementById('save-profile-btn').addEventListener('click', async () => {
             const newName = document.getElementById('edit-name-input').value.trim();
-
             if (!newName) {
                 alert("يرجى كتابة اسم صحيح.");
                 return;
@@ -735,7 +753,6 @@
                 tempImageBase64 = null;
                 
                 updateUIProfileData();
-
                 alert("تم حفظ الاسم والصورة بنجاح!");
                 showScreen('settings-screen');
             } catch (err) {
@@ -743,7 +760,6 @@
             }
         });
 
-        // Search Action by Code
         document.getElementById('exec-search-btn').addEventListener('click', async () => {
             const inputCode = document.getElementById('search-code-input').value.trim();
             if (inputCode.length !== 6) {
@@ -770,7 +786,6 @@
             }
         });
 
-        // Open Chat Room
         function openChatWith(targetUser) {
             activeChatUser = targetUser;
             document.getElementById('active-chat-name').innerText = targetUser.name;
@@ -783,50 +798,115 @@
             return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
         }
 
-        // Send Message Action
-        document.getElementById('send-msg-btn').addEventListener('click', async () => {
+        // Send Text Message
+        async function sendChatMessage(type, content) {
+            if (!activeChatUser) return;
+            const chatId = getChatId(currentUser.uid, activeChatUser.uid);
+
+            let lastMessageText = "";
+            if (type === 'text') lastMessageText = content;
+            else if (type === 'image') lastMessageText = "📷 صورة مرفقة";
+            else if (type === 'audio') lastMessageText = "🎙️ رسالة صوتية";
+
+            try {
+                await addDoc(collection(db, "chats", chatId, "messages"), {
+                    senderId: currentUser.uid,
+                    type: type,
+                    content: content,
+                    timestamp: serverTimestamp()
+                });
+
+                await setDoc(doc(db, "user_chats", `${currentUser.uid}_${activeChatUser.uid}`), {
+                    userUid: currentUser.uid,
+                    peerUid: activeChatUser.uid,
+                    peerName: activeChatUser.name,
+                    peerPhoto: activeChatUser.photoURL,
+                    peerCode: activeChatUser.code,
+                    lastMsg: lastMessageText,
+                    updatedAt: serverTimestamp()
+                });
+
+                await setDoc(doc(db, "user_chats", `${activeChatUser.uid}_${currentUser.uid}`), {
+                    userUid: activeChatUser.uid,
+                    peerUid: currentUser.uid,
+                    peerName: currentUserData.name,
+                    peerPhoto: currentUserData.photoURL,
+                    peerCode: currentUserData.code,
+                    lastMsg: lastMessageText,
+                    updatedAt: serverTimestamp()
+                });
+            } catch (e) {
+                console.error("Send Error:", e);
+            }
+        }
+
+        document.getElementById('send-msg-btn').addEventListener('click', () => {
             const msgInput = document.getElementById('message-input');
             const text = msgInput.value.trim();
-
-            if (text !== "" && activeChatUser) {
-                const chatId = getChatId(currentUser.uid, activeChatUser.uid);
+            if (text !== "") {
+                sendChatMessage('text', text);
                 msgInput.value = "";
-
-                try {
-                    await addDoc(collection(db, "chats", chatId, "messages"), {
-                        senderId: currentUser.uid,
-                        text: text,
-                        timestamp: serverTimestamp()
-                    });
-
-                    // Save Recent Chat Entry for Current User
-                    await setDoc(doc(db, "user_chats", `${currentUser.uid}_${activeChatUser.uid}`), {
-                        userUid: currentUser.uid,
-                        peerUid: activeChatUser.uid,
-                        peerName: activeChatUser.name,
-                        peerPhoto: activeChatUser.photoURL,
-                        peerCode: activeChatUser.code,
-                        lastMsg: text,
-                        updatedAt: serverTimestamp()
-                    });
-
-                    // Save Recent Chat Entry for Peer User
-                    await setDoc(doc(db, "user_chats", `${activeChatUser.uid}_${currentUser.uid}`), {
-                        userUid: activeChatUser.uid,
-                        peerUid: currentUser.uid,
-                        peerName: currentUserData.name,
-                        peerPhoto: currentUserData.photoURL,
-                        peerCode: currentUserData.code,
-                        lastMsg: text,
-                        updatedAt: serverTimestamp()
-                    });
-                } catch (e) {
-                    console.error("Send Error:", e);
-                }
             }
         });
 
-        // Listen for Realtime Messages
+        // 1. ميزة رفع الملفات والصور مفعّلة بالكامل
+        document.getElementById('attach-file-btn').addEventListener('click', () => {
+            document.getElementById('chat-file-input').click();
+        });
+
+        document.getElementById('chat-file-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert("حجم الملف كبير جداً، يرجى إرفاق صورة/ملف بحد أقصى 2 ميجابايت.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    sendChatMessage('image', evt.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 2. ميزة التسجيل الصوتي (Voice Notes) مفعّلة بالكامل
+        const voiceBtn = document.getElementById('voice-note-btn');
+        voiceBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            sendChatMessage('audio', reader.result);
+                        };
+                        reader.readAsDataURL(audioBlob);
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    voiceBtn.classList.add('recording-active');
+                    voiceBtn.title = "اضغط مرة أخرى لإيقاف التسجيل والإرسال";
+                } catch (err) {
+                    alert("يرجى السماح بصلاحية الوصول إلى الميكروفون لاستخدام هذه الميزة.");
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                voiceBtn.classList.remove('recording-active');
+                voiceBtn.title = "تسجيل صوتي";
+            }
+        });
+
+        // Listen for Realtime Messages (مع دعم الصور والصوت)
         let unsubscribeMessages = null;
         function listenToMessages() {
             if (unsubscribeMessages) unsubscribeMessages();
@@ -842,14 +922,21 @@
                     const data = docSnap.data();
                     const msgDiv = document.createElement('div');
                     msgDiv.className = `message ${data.senderId === currentUser.uid ? 'sent' : 'received'}`;
-                    msgDiv.innerHTML = `<div>${data.text}</div>`;
+
+                    if (data.type === 'image') {
+                        msgDiv.innerHTML = `<img src="${data.content}" class="chat-img-attachment">`;
+                    } else if (data.type === 'audio') {
+                        msgDiv.innerHTML = `<audio controls src="${data.content}" style="max-width: 220px;"></audio>`;
+                    } else {
+                        msgDiv.innerHTML = `<div>${data.content || data.text}</div>`;
+                    }
+
                     container.appendChild(msgDiv);
                 });
                 container.scrollTop = container.scrollHeight;
             });
         }
 
-        // Load Recent Chats List
         function loadRecentChats() {
             const q = query(collection(db, "user_chats"), where("userUid", "==", currentUser.uid));
             onSnapshot(q, (snapshot) => {
@@ -879,7 +966,6 @@
             });
         }
 
-        // Contact Dev Action
         document.getElementById('contact-dev-btn').addEventListener('click', async () => {
             try {
                 const q = query(collection(db, "users"), where("code", "==", DEV_CODE));
@@ -894,9 +980,7 @@
             }
         });
 
-        // Interactive Placeholders
         document.getElementById('call-btn').addEventListener('click', () => alert(`جاري الاتصال بـ ${activeChatUser ? activeChatUser.name : ''}...`));
-        document.getElementById('voice-note-btn').addEventListener('click', () => alert("تم بدء التسجيل الصوتي..."));
     </script>
 </body>
 </html>
