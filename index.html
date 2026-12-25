@@ -44,23 +44,14 @@
       flex-direction: column;
       gap: 12px;
     }
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     select, input, button {
       border-radius: 8px;
       border: 1px solid var(--border);
       font-family: inherit;
       font-size: 0.95rem;
     }
-    select {
-      background: var(--panel);
-      color: var(--text);
-      padding: 10px 12px;
-    }
+    select { background: var(--panel); color: var(--text); padding: 10px 12px; }
     .chat {
       flex: 1;
       background: var(--panel);
@@ -84,50 +75,35 @@
     }
     .user { background: #1f1f1f; border: 1px solid #383838; align-self: flex-start; }
     .ai { background: #0d0d0d; border: 1px solid #242424; align-self: flex-end; }
+    .err { border-color: #7f1d1d; color: #fecaca; }
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    input {
-      flex: 1;
-      min-width: 220px;
-      background: var(--panel);
-      color: var(--text);
-      padding: 12px 14px;
-    }
-    button {
-      background: var(--accent);
-      color: #000;
-      font-weight: 700;
-      padding: 11px 16px;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: transparent;
-      color: var(--text);
-    }
+    input { flex: 1; min-width: 220px; background: var(--panel); color: var(--text); padding: 12px 14px; }
+    button { background: var(--accent); color: #000; font-weight: 700; padding: 11px 16px; cursor: pointer; }
+    button.secondary { background: transparent; color: var(--text); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">SYF AI</div>
-    <div id="status" class="status">جاهز — بدون مفتاح API (Puter.js)</div>
+    <div id="status" class="status">جاري فحص Puter.js...</div>
   </header>
 
   <main>
     <div class="toolbar">
       <select id="modelSelect" aria-label="اختيار النموذج">
         <option value="">الافتراضي التلقائي</option>
+        <option value="gpt-4o-mini">gpt-4o-mini</option>
         <option value="gpt-4.1-nano">gpt-4.1-nano</option>
-        <option value="gpt-6-luna">gpt-6-luna</option>
-        <option value="claude-sonnet-5">claude-sonnet-5</option>
       </select>
       <button id="clearBtn" class="secondary" type="button">مسح المحادثة</button>
     </div>
 
     <div id="chat" class="chat">
-      <div class="msg ai">أهلًا بك في SYF. اكتب سؤالك وسيرد المساعد مباشرة عبر Puter.js.</div>
+      <div class="msg ai">أهلًا بك في SYF. اكتب سؤالك وسنحاول الرد عبر Puter.js.</div>
     </div>
 
-    <form id="form" class="controls">
+    <form id="form" class="controls" action="javascript:void(0)">
       <input id="prompt" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" required />
       <button id="sendBtn" type="submit">إرسال</button>
     </form>
@@ -146,5 +122,89 @@
     const systemMsg = { role: "system", content: "أنت مساعد ذكي مختصر ومفيد داخل منصة SYF." };
     let messages = [systemMsg];
 
-    function addMessage(text, role) {
-      
+    function addMessage(text, role, isError = false) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}${isError ? " err" : ""}`;
+      div.textContent = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div;
+    }
+
+    function checkPuter() {
+      if (window.puter?.ai?.chat) {
+        statusEl.textContent = "جاهز — Puter.js متاح";
+      } else {
+        statusEl.textContent = "تحذير: Puter.js لم يُحمّل (تحقق من HTTPS أو مانع الإعلانات)";
+      }
+    }
+    window.addEventListener("load", () => setTimeout(checkPuter, 600));
+
+    clearBtn.addEventListener("click", () => {
+      messages = [systemMsg];
+      chatEl.innerHTML = "";
+      addMessage("تم مسح المحادثة.", "ai");
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = promptEl.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      messages.push({ role: "user", content: text });
+      promptEl.value = "";
+      sendBtn.disabled = true;
+      statusEl.textContent = "جاري الإرسال...";
+      const aiBubble = addMessage("جاري التفكير...", "ai");
+
+      try {
+        if (!window.puter?.ai?.chat) {
+          throw new Error("مكتبة puter.js غير محمّلة. افتح الصفحة عبر HTTPS أو جرّب متصفحًا آخر / عطّل مانع الإعلانات.");
+        }
+
+        const baseOpts = modelSelect.value ? { model: modelSelect.value } : {};
+        let fullReply = "";
+
+        // محاولة البث أولاً
+        try {
+          const stream = await puter.ai.chat(messages.slice(-10), { ...baseOpts, stream: true });
+          if (stream && typeof stream[Symbol.asyncIterator] === "function") {
+            aiBubble.textContent = "";
+            for await (const part of stream) {
+              const chunk = typeof part === "string" ? part : (part?.text ?? part?.delta?.content ?? "");
+              if (chunk) {
+                fullReply += chunk;
+                aiBubble.textContent = fullReply;
+                chatEl.scrollTop = chatEl.scrollHeight;
+              }
+            }
+          } else {
+            fullReply = stream?.message?.content ?? stream?.text ?? String(stream ?? "");
+          }
+        } catch {
+          // سقوط تلقائي لوضع غير مباشر
+          const res = await puter.ai.chat(messages.slice(-10), { ...baseOpts, stream: false });
+          fullReply = res?.message?.content ?? res?.text ?? (typeof res === "string" ? res : "");
+        }
+
+        if (!fullReply.trim()) {
+          throw new Error("لم يرجع النموذج أي نص (قد يتطلب تسجيل دخول أو صلاحية في Puter).");
+        }
+
+        aiBubble.textContent = fullReply;
+        messages.push({ role: "assistant", content: fullReply });
+        statusEl.textContent = "تم الرد";
+      } catch (err) {
+        console.error("SYF AI Error:", err);
+        const msg = err?.message || err?.error?.message || JSON.stringify(err) || "خطأ غير معروف";
+        aiBubble.classList.add("err");
+        aiBubble.textContent = `تعذر إتمام الرد: ${msg}`;
+        statusEl.textContent = "فشل الطلب";
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
