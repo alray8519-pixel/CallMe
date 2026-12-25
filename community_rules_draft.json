@@ -1,0 +1,145 @@
+{
+  "rules": {
+    "community_profiles": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['uid','fullName','gender'])",
+        "uid": {
+          ".validate": "newData.val() === $uid"
+        },
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "gender": {
+          ".validate": "newData.val() === 'male' || newData.val() === 'female'"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "community_posts": {
+      ".read": "auth != null",
+      "$postId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid && newData.child('status').val() === 'pending') || (data.exists() && !newData.exists() && data.child('authorUid').val() === auth.uid) || auth.token.email === 'alray8519@gmail.com' || auth.token.email === 'alray8519@gmai.com')",
+        ".validate": "newData.hasChildren(['authorUid','text','status','createdAt'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 5000",
+          ".write": "auth != null && (data.parent().child('authorUid').val() === auth.uid || auth.token.email === 'alray8519@gmail.com' || auth.token.email === 'alray8519@gmai.com')"
+        },
+        "status": {
+          ".validate": "newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected'",
+          ".write": "auth != null && (auth.token.email === 'alray8519@gmail.com' || auth.token.email === 'alray8519@gmai.com')"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "authorUid": {
+          ".validate": "newData.isString()"
+        },
+        "authorName": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "likes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "comments": {
+          "$commentId": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid) || auth.token.email === 'alray8519@gmail.com' || auth.token.email === 'alray8519@gmai.com')",
+            ".validate": "newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 700",
+            "editedAt": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        },
+        "editedAt": {
+          ".write": "auth != null && (data.parent().child('authorUid').val() === auth.uid || auth.token.email === 'alray8519@gmail.com' || auth.token.email === 'alray8519@gmai.com')",
+          ".validate": "newData.isNumber()"
+        },
+        "reviewedAt": {
+          ".write": "auth != null && (auth.token.email === 'alray8519@gmail.com' || auth.token.email === 'alray8519@gmai.com')",
+          ".validate": "newData.isNumber()"
+        },
+        "reviewedBy": {
+          ".write": "auth != null && (auth.token.email === 'alray8519@gmail.com' || auth.token.email === 'alray8519@gmai.com')",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+    "friend_requests": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && (auth.uid === $from || auth.uid === $to) && (!newData.exists() || newData.child('from').val() === $from)",
+          ".validate": "newData.child('from').val() === $from && newData.child('status').val() === 'pending'"
+        }
+      }
+    },
+    "friend_requests_out": {
+      "$from": {
+        ".read": "auth != null && auth.uid === $from",
+        "$to": {
+          ".write": "auth != null && (auth.uid === $from || auth.uid === $to)",
+          ".validate": "newData.child('to').val() === $to && newData.child('status').val() === 'pending'"
+        }
+      }
+    },
+    "community_friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$peer": {
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === $peer) && (root.child('friend_requests').child($uid).child($peer).exists() || root.child('friend_requests').child($peer).child($uid).exists() || data.exists())",
+          ".validate": "newData.hasChild('since')"
+        }
+      }
+    },
+    "community_following": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$peer": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChild('createdAt')"
+        }
+      }
+    },
+    "community_conversations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$peer": {
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === $peer) && root.child('community_friends').child($uid).child($peer).exists()",
+          ".validate": "newData.hasChildren(['updatedAt','lastMessage'])"
+        }
+      }
+    },
+    "community_messages": {
+      "$uid": {
+        "$peer": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === $peer) && root.child('community_friends').child($uid).child($peer).exists()",
+          "$messageId": {
+            ".write": "auth != null && (auth.uid === $uid || auth.uid === $peer) && root.child('community_friends').child($uid).child($peer).exists() && (newData.child('from').val() === auth.uid || (data.child('to').val() === auth.uid && newData.child('read').val() === true))",
+            ".validate": "newData.hasChildren(['from','to','text','createdAt','read']) && (newData.child('from').val() === $uid || newData.child('from').val() === $peer) && (newData.child('to').val() === $uid || newData.child('to').val() === $peer) && newData.child('from').val() !== newData.child('to').val() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('createdAt').isNumber()"
+          }
+        }
+      }
+    },
+    "community_notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$notification": {
+          ".write": "auth != null && newData.child('from').val() === auth.uid",
+          ".validate": "newData.hasChildren(['from','type','createdAt','read'])"
+        }
+      }
+    }
+  }
+}
