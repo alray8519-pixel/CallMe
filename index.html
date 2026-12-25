@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYF AI — Puter.js</title>
+  <title>SYF AI</title>
   <style>
     :root {
       --bg: #070707;
@@ -44,14 +44,28 @@
       flex-direction: column;
       gap: 12px;
     }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    select, input, button {
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-family: inherit;
-      font-size: 0.95rem;
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
     }
-    select { background: var(--panel); color: var(--text); padding: 10px 12px; }
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: #555; }
     .chat {
       flex: 1;
       background: var(--panel);
@@ -72,138 +86,199 @@
       white-space: pre-wrap;
       max-width: 90%;
       font-size: 0.95rem;
+      position: relative;
     }
     .user { background: #1f1f1f; border: 1px solid #383838; align-self: flex-start; }
     .ai { background: #0d0d0d; border: 1px solid #242424; align-self: flex-end; }
     .err { border-color: #7f1d1d; color: #fecaca; }
+    .msg-actions {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .copy-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: #555; }
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    input { flex: 1; min-width: 220px; background: var(--panel); color: var(--text); padding: 12px 14px; }
-    button { background: var(--accent); color: #000; font-weight: 700; padding: 11px 16px; cursor: pointer; }
-    button.secondary { background: transparent; color: var(--text); }
+    input, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 12px 14px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      padding: 11px 18px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">SYF AI</div>
-    <div id="status" class="status">جاري فحص Puter.js...</div>
+    <div id="status" class="status">جاهز — بدون تسجيل دخول أو مفتاح</div>
   </header>
 
   <main>
     <div class="toolbar">
-      <select id="modelSelect" aria-label="اختيار النموذج">
-        <option value="">الافتراضي التلقائي</option>
-        <option value="gpt-4o-mini">gpt-4o-mini</option>
-        <option value="gpt-4.1-nano">gpt-4.1-nano</option>
-      </select>
+      <div class="quick-prompts">
+        <button type="button" class="chip" data-prompt="اشرح لي فكرة البرمجة ببساطة">شرح البرمجة</button>
+        <button type="button" class="chip" data-prompt="اكتب لي كود HTML لصفحة هبوط بسيطة">كود HTML</button>
+        <button type="button" class="chip" data-prompt="لخّص لي أهمية تنظيم الوقت في 3 نقاط">تنظيم الوقت</button>
+      </div>
       <button id="clearBtn" class="secondary" type="button">مسح المحادثة</button>
     </div>
 
     <div id="chat" class="chat">
-      <div class="msg ai">أهلًا بك في SYF. اكتب سؤالك وسنحاول الرد عبر Puter.js.</div>
+      <div class="msg ai">أهلًا بك في SYF AI. اكتب سؤالك مباشرة بدون تسجيل دخول أو مفتاح API.</div>
     </div>
 
     <form id="form" class="controls" action="javascript:void(0)">
       <input id="prompt" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" required />
-      <button id="sendBtn" type="submit">إرسال</button>
+      <button id="sendBtn" class="primary" type="submit">إرسال</button>
     </form>
   </main>
 
-  <script src="https://js.puter.com/v2/"></script>
   <script>
     const chatEl = document.getElementById("chat");
     const statusEl = document.getElementById("status");
-    const modelSelect = document.getElementById("modelSelect");
     const clearBtn = document.getElementById("clearBtn");
     const formEl = document.getElementById("form");
     const promptEl = document.getElementById("prompt");
     const sendBtn = document.getElementById("sendBtn");
 
-    const systemMsg = { role: "system", content: "أنت مساعد ذكي مختصر ومفيد داخل منصة SYF." };
+    const systemMsg = {
+      role: "system",
+      content: "أنت مساعد ذكي مختصر ومفيد داخل موقع SYF. أجب باللغة العربية بوضوح."
+    };
     let messages = [systemMsg];
 
-    function addMessage(text, role, isError = false) {
+    function addMessage(text, role, isError = false, withCopy = false) {
       const div = document.createElement("div");
       div.className = `msg ${role}${isError ? " err" : ""}`;
-      div.textContent = text;
+
+      const content = document.createElement("div");
+      content.className = "msg-text";
+      content.textContent = text;
+      div.appendChild(content);
+
+      if (withCopy) {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "نسخ";
+        copyBtn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(content.textContent);
+          copyBtn.textContent = "تم النسخ";
+          setTimeout(() => (copyBtn.textContent = "نسخ"), 1200);
+        });
+        actions.appendChild(copyBtn);
+        div.appendChild(actions);
+      }
+
       chatEl.appendChild(div);
       chatEl.scrollTop = chatEl.scrollHeight;
-      return div;
+      return { div, content };
     }
 
-    function checkPuter() {
-      if (window.puter?.ai?.chat) {
-        statusEl.textContent = "جاهز — Puter.js متاح";
-      } else {
-        statusEl.textContent = "تحذير: Puter.js لم يُحمّل (تحقق من HTTPS أو مانع الإعلانات)";
+    async function askPollinations(history) {
+      // المحاولة الأولى: POST لحفظ سياق المحادثة
+      const res = await fetch("https://text.pollinations.ai/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: history.slice(-10),
+          model: "openai",
+          seed: Math.floor(Math.random() * 100000)
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
       }
+      return (await res.text()).trim();
     }
-    window.addEventListener("load", () => setTimeout(checkPuter, 600));
 
-    clearBtn.addEventListener("click", () => {
-      messages = [systemMsg];
-      chatEl.innerHTML = "";
-      addMessage("تم مسح المحادثة.", "ai");
-    });
-
-    formEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = promptEl.value.trim();
+    async function sendPrompt(text) {
       if (!text) return;
 
       addMessage(text, "user");
       messages.push({ role: "user", content: text });
       promptEl.value = "";
       sendBtn.disabled = true;
-      statusEl.textContent = "جاري الإرسال...";
-      const aiBubble = addMessage("جاري التفكير...", "ai");
+      statusEl.textContent = "جاري الرد...";
+      const aiMsg = addMessage("جاري التفكير...", "ai", false, true);
 
       try {
-        if (!window.puter?.ai?.chat) {
-          throw new Error("مكتبة puter.js غير محمّلة. افتح الصفحة عبر HTTPS أو جرّب متصفحًا آخر / عطّل مانع الإعلانات.");
-        }
-
-        const baseOpts = modelSelect.value ? { model: modelSelect.value } : {};
-        let fullReply = "";
-
-        // محاولة البث أولاً
+        let reply = "";
         try {
-          const stream = await puter.ai.chat(messages.slice(-10), { ...baseOpts, stream: true });
-          if (stream && typeof stream[Symbol.asyncIterator] === "function") {
-            aiBubble.textContent = "";
-            for await (const part of stream) {
-              const chunk = typeof part === "string" ? part : (part?.text ?? part?.delta?.content ?? "");
-              if (chunk) {
-                fullReply += chunk;
-                aiBubble.textContent = fullReply;
-                chatEl.scrollTop = chatEl.scrollHeight;
-              }
-            }
-          } else {
-            fullReply = stream?.message?.content ?? stream?.text ?? String(stream ?? "");
-          }
+          reply = await askPollinations(messages);
         } catch {
-          // سقوط تلقائي لوضع غير مباشر
-          const res = await puter.ai.chat(messages.slice(-10), { ...baseOpts, stream: false });
-          fullReply = res?.message?.content ?? res?.text ?? (typeof res === "string" ? res : "");
+          // خطة بديلة عبر GET في حال تعثر POST
+          const fallbackRes = await fetch(
+            "https://text.pollinations.ai/" + encodeURIComponent(text)
+          );
+          if (!fallbackRes.ok) throw new Error(`HTTP ${fallbackRes.status}`);
+          reply = (await fallbackRes.text()).trim();
         }
 
-        if (!fullReply.trim()) {
-          throw new Error("لم يرجع النموذج أي نص (قد يتطلب تسجيل دخول أو صلاحية في Puter).");
-        }
+        if (!reply) throw new Error("لم يرجع الخادم نصًا.");
 
-        aiBubble.textContent = fullReply;
-        messages.push({ role: "assistant", content: fullReply });
-        statusEl.textContent = "تم الرد";
+        aiMsg.content.textContent = reply;
+        messages.push({ role: "assistant", content: reply });
+        statusEl.textContent = "جاهز — متصل";
       } catch (err) {
-        console.error("SYF AI Error:", err);
-        const msg = err?.message || err?.error?.message || JSON.stringify(err) || "خطأ غير معروف";
-        aiBubble.classList.add("err");
-        aiBubble.textContent = `تعذر إتمام الرد: ${msg}`;
-        statusEl.textContent = "فشل الطلب";
+        aiMsg.div.classList.add("err");
+        aiMsg.content.textContent = `تعذر الحصول على رد حاليًا: ${err.message || "خطأ في الشبكة"}`;
+        statusEl.textContent = "خطأ في الاتصال";
       } finally {
         sendBtn.disabled = false;
+        chatEl.scrollTop = chatEl.scrollHeight;
       }
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendPrompt(promptEl.value.trim());
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!sendBtn.disabled) sendPrompt(btn.dataset.prompt);
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      messages = [systemMsg];
+      chatEl.innerHTML = "";
+      addMessage("تم مسح المحادثة.", "ai");
+      statusEl.textContent = "جاهز — بدون تسجيل دخول أو مفتاح";
     });
   </script>
 </body>
